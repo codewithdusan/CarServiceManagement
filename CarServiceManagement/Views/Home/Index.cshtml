@@ -1,328 +1,748 @@
-﻿@{
+﻿@using System.Text.Json
+
+@{
     ViewData["Title"] = "Dashboard";
+
+    var statusPodaci = ((IEnumerable<dynamic>)ViewBag.BrojNalogaPoStatusu).ToList();
+
+    int aktivniNalozi = statusPodaci
+        .Where(x => x.Status == "Na čekanju" || x.Status == "U toku")
+        .Sum(x => Convert.ToInt32(x.Broj));
+
+    int ukupnoNaloga = statusPodaci
+        .Sum(x => Convert.ToInt32(x.Broj));
+
+    var meseci = ((IEnumerable<dynamic>)ViewBag.PrihodiPoMesecima)
+        .Select(x => x.Mesec).ToList();
+
+    var prihodi = ((IEnumerable<dynamic>)ViewBag.PrihodiPoMesecima)
+        .Select(x => x.Prihod).ToList();
+
+    var statusi = statusPodaci.Select(x => x.Status).ToList();
+
+    var brojNaloga = statusPodaci.Select(x => x.Broj).ToList();
 }
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<h1 class="mb-4">Dashboard</h1>
+<style>
+    .dashboard {
+        color: #f5f5f5;
+        animation: dashboardFade .6s ease;
+    }
 
+    @@keyframes dashboardFade {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
 
-<div class="row g-3 mb-4">
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 
-    <div class="col-md-4">
-        <div class="card shadow p-3">
-            <h5>Ukupno mušterija</h5>
-            <h2>@ViewBag.UkupnoMusterija</h2>
-            <a asp-controller="Customers" asp-action="Index">
-                Prikaži mušterije
-            </a>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+        .dashboard-header h1 {
+            font-size: 28px;
+            font-weight: 750;
+            margin: 0;
+            letter-spacing: -.5px;
+        }
+
+        .dashboard-header p {
+            color: #999;
+            margin: 6px 0 0;
+            font-size: 14px;
+        }
+
+    .dashboard-date {
+        background: #191515;
+        border: 1px solid #302929;
+        border-radius: 10px;
+        padding: 11px 16px;
+        color: #ccc;
+        font-size: 13px;
+    }
+
+    .stat-card {
+        background: linear-gradient(145deg, #201a1b, #151313);
+        border: 1px solid #302929;
+        border-radius: 15px;
+        padding: 21px;
+        height: 100%;
+        transition: .25s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #713039;
+            box-shadow: 0 10px 30px rgba(0,0,0,.25);
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255,38,56,.06);
+            right: -35px;
+            top: -35px;
+        }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+    }
+
+    .stat-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,38,56,.12);
+        color: #ff5965;
+        font-size: 20px;
+    }
+
+    .stat-label {
+        color: #aaa;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .stat-value {
+        font-size: 29px;
+        font-weight: 750;
+        letter-spacing: -.8px;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-link {
+        color: #ff5965;
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+        .stat-link:hover {
+            color: #fff;
+        }
+
+    .dashboard-panel {
+        background: #191616;
+        border: 1px solid #302929;
+        border-radius: 15px;
+        padding: 22px;
+        height: 100%;
+        margin-bottom: 20px;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .panel-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .panel-subtitle {
+        color: #888;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 310px;
+    }
+
+    .chart-container-small {
+        position: relative;
+        height: 250px;
+    }
+
+    .dashboard-table {
+        width: 100%;
+        color: #ddd;
+        border-collapse: collapse;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+        .dashboard-table th {
+            color: #888;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            padding: 13px 12px;
+            border-bottom: 1px solid #342c2c;
+        }
+
+        .dashboard-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #292323;
+            vertical-align: middle;
+        }
+
+        .dashboard-table tbody tr {
+            transition: .2s;
+        }
+
+            .dashboard-table tbody tr:hover {
+                background: rgba(255,255,255,.025);
+            }
+
+            .dashboard-table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+    .table-main {
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .table-secondary {
+        color: #888;
+        font-size: 11px;
+        margin-top: 3px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: rgba(255,193,7,.12);
+        color: #ffc857;
+    }
+
+    .status-progress {
+        background: rgba(13,110,253,.15);
+        color: #65a5ff;
+    }
+
+    .status-completed {
+        background: rgba(40,201,130,.12);
+        color: #45d99a;
+    }
+
+    .status-other {
+        background: rgba(150,150,150,.12);
+        color: #bbb;
+    }
+
+    .dashboard-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 14px;
+        border: 1px solid #713039;
+        border-radius: 9px;
+        color: #ff6873;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+        .dashboard-button:hover {
+            background: #ff2638;
+            border-color: #ff2638;
+            color: white;
+        }
+
+    .customer-count {
+        background: rgba(255,38,56,.12);
+        color: #ff6873;
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+
+    .dashboard-empty {
+        text-align: center;
+        color: #777;
+        padding: 25px;
+    }
+
+    @@media (max-width: 768px) {
+        .dashboard-header h1 {
+            font-size: 23px;
+        }
+
+        .stat-value {
+            font-size: 25px;
+        }
+
+        .dashboard-panel {
+            padding: 16px;
+        }
+
+        .chart-container {
+            height: 260px;
+        }
+    }
+</style>
+
+<div class="dashboard">
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Pregled poslovanja i aktivnosti auto-servisa.</p>
+        </div>
+
+        <div class="dashboard-date">
+            <i class="bi bi-calendar3 me-2"></i>
+            @DateTime.Now.ToString("dd. MMMM yyyy.")
         </div>
     </div>
 
-    <div class="col-md-4">
-        <div class="card shadow p-3">
-            <h5>Ukupno vozila</h5>
-            <h2>@ViewBag.UkupnoVozila</h2>
-            <a asp-controller="Vehicles" asp-action="Index">
-                Prikaži vozila
-            </a>
-        </div>
-    </div>
+    <!-- STATISTIKA -->
+    <div class="row g-3 mb-4">
 
-    <div class="col-md-4">
-        <div class="card shadow p-3">
-            <h5>Ukupan prihod</h5>
-            <h2 class="text-success">
-                @(((decimal)ViewBag.UkupanPrihod).ToString("N2")) RSD
-            </h2>
-            <a asp-controller="ServiceOrders" asp-action="Index">
-                Prikaži radne naloge
-            </a>
-        </div>
-    </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Ukupno mušterija</span>
+                    <div class="stat-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
 
-</div>
+                <div class="stat-value">@ViewBag.UkupnoMusterija</div>
 
-
-<div class="row g-3">
-
-
-    <div class="col-lg-8">
-
-
-        <div class="card shadow p-4 mb-3">
-            <h5>Mesečni prihodi servisa</h5>
-
-            <div style="height: 350px;">
-                <canvas id="prihodiChart"></canvas>
+                <a asp-controller="Customers" asp-action="Index" class="stat-link">
+                    Pregled mušterija <i class="bi bi-arrow-up-right"></i>
+                </a>
             </div>
         </div>
 
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Ukupno vozila</span>
+                    <div class="stat-icon">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                </div>
 
-        <div class="card shadow p-4 mb-3">
-            <h5>Poslednja dodata vozila</h5>
+                <div class="stat-value">@ViewBag.UkupnoVozila</div>
 
-            <div class="table-responsive">
-                <table class="table table-striped mt-3">
-                    <thead>
-                        <tr>
-                            <th>Marka</th>
-                            <th>Model</th>
-                            <th>Godište</th>
-                            <th>Registracija</th>
-                            <th>Vlasnik</th>
-                        </tr>
-                    </thead>
+                <a asp-controller="Vehicles" asp-action="Index" class="stat-link">
+                    Pregled vozila <i class="bi bi-arrow-up-right"></i>
+                </a>
+            </div>
+        </div>
 
-                    <tbody>
-                        @foreach (var vozilo in ViewBag.PoslednjaVozila)
-                        {
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Aktivni nalozi</span>
+                    <div class="stat-icon">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value">@aktivniNalozi</div>
+
+                <a asp-controller="ServiceOrders" asp-action="Index" class="stat-link">
+                    Pregled naloga <i class="bi bi-arrow-up-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Ukupan prihod</span>
+                    <div class="stat-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value" style="font-size:24px;">
+                    <span data-price-rsd="@(((decimal)ViewBag.UkupanPrihod).ToString(System.Globalization.CultureInfo.InvariantCulture))">
+                        @(((decimal)ViewBag.UkupanPrihod).ToString("N2")) RSD
+                    </span>
+                </div>
+
+                <a asp-controller="ServiceOrders" asp-action="Index" class="stat-link">
+                    Pregled prihoda <i class="bi bi-arrow-up-right"></i>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- GRAFIKONI -->
+    <div class="row g-3">
+
+        <div class="col-xl-8">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">Mesečni prihodi servisa</h5>
+                        <div class="panel-subtitle">Finansijski pregled po mesecima</div>
+                    </div>
+
+                    <span class="status-badge status-progress">
+                        <i class="bi bi-graph-up me-1"></i> Prihodi
+                    </span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="prihodiChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">Status servisnih naloga</h5>
+                        <div class="panel-subtitle">Ukupno @ukupnoNaloga naloga</div>
+                    </div>
+                </div>
+
+                <div class="chart-container-small">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- VOZILA I MUŠTERIJE -->
+    <div class="row g-3">
+
+        <div class="col-xl-7">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">Poslednja dodata vozila</h5>
+                        <div class="panel-subtitle">Nedavno registrovana vozila</div>
+                    </div>
+
+                    <a asp-controller="Vehicles" asp-action="Index" class="dashboard-button">
+                        Sva vozila <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="dashboard-table">
+                        <thead>
                             <tr>
-                                <td>@vozilo.Brand</td>
-                                <td>@vozilo.Model</td>
-                                <td>@vozilo.Year</td>
-                                <td>@vozilo.RegistrationNumber</td>
-                                <td>
-                                    @(vozilo.Customer?.FirstName ?? "")
-                                    @(vozilo.Customer?.LastName ?? "")
-                                </td>
+                                <th>Vozilo</th>
+                                <th>Godište</th>
+                                <th>Registracija</th>
+                                <th>Vlasnik</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var vozilo in ViewBag.PoslednjaVozila)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="table-main">
+                                            @vozilo.Brand @vozilo.Model
+                                        </div>
+                                    </td>
+                                    <td>@vozilo.Year</td>
+                                    <td>@vozilo.RegistrationNumber</td>
+                                    <td>
+                                        @(vozilo.Customer?.FirstName ?? "")
+                                        @(vozilo.Customer?.LastName ?? "")
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (!((IEnumerable<dynamic>)ViewBag.PoslednjaVozila).Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="dashboard-empty">
+                                        Nema registrovanih vozila.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
+        <div class="col-xl-5">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">Vozila po mušterijama</h5>
+                        <div class="panel-subtitle">Broj registrovanih vozila po vlasniku</div>
+                    </div>
+                </div>
 
-        <div class="card shadow p-4 mb-3">
-            <h5>Poslednji radni nalozi</h5>
-
-            <div class="table-responsive">
-                <table class="table table-striped mt-3">
-                    <thead>
-                        <tr>
-                            <th>Mušterija</th>
-                            <th>Vozilo</th>
-                            <th>Opis radova</th>
-                            <th>Datum</th>
-                            <th>Status</th>
-                            <th>Cena</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach (var nalog in ViewBag.PoslednjiRadniNalozi)
-                        {
+                <div class="table-responsive">
+                    <table class="dashboard-table">
+                        <thead>
                             <tr>
-                                <td>
+                                <th>Mušterija</th>
+                                <th>Broj vozila</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var musterija in ViewBag.BrojVozilaPoMusteriji)
+                            {
+                                <tr>
+                                    <td class="table-main">@musterija.ImeIPrezime</td>
+                                    <td>
+                                        <span class="customer-count">@musterija.BrojVozila</span>
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (!((IEnumerable<dynamic>)ViewBag.BrojVozilaPoMusteriji).Any())
+                            {
+                                <tr>
+                                    <td colspan="2" class="dashboard-empty">
+                                        Nema podataka.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- POSLEDNJI NALOZI -->
+    <div class="dashboard-panel">
+        <div class="panel-header">
+            <div>
+                <h5 class="panel-title">Poslednji servisni nalozi</h5>
+                <div class="panel-subtitle">Pregled najnovijih servisnih aktivnosti</div>
+            </div>
+
+            <a asp-controller="ServiceOrders" asp-action="Index" class="dashboard-button">
+                Svi servisni nalozi <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Mušterija</th>
+                        <th>Vozilo</th>
+                        <th>Opis radova</th>
+                        <th>Datum</th>
+                        <th>Status</th>
+                        <th>Cena</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var nalog in ViewBag.PoslednjiRadniNalozi)
+                    {
+                        <tr>
+                            <td>
+                                <div class="table-main">
                                     @(nalog.Customer?.FirstName ?? "")
                                     @(nalog.Customer?.LastName ?? "")
-                                </td>
+                                </div>
+                            </td>
 
-                                <td>
-                                    @(nalog.Vehicle?.Brand ?? "")
-                                    @(nalog.Vehicle?.Model ?? "")
-                                </td>
+                            <td>
+                                @(nalog.Vehicle?.Brand ?? "")
+                                @(nalog.Vehicle?.Model ?? "")
+                            </td>
 
-                                <td>@nalog.Description</td>
+                            <td>@nalog.Description</td>
 
-                                <td>
-                                    @nalog.DateCreated.ToString("dd.MM.yyyy.")
-                                </td>
+                            <td>@nalog.DateCreated.ToString("dd.MM.yyyy.")</td>
 
-                                <td>
-                                    @if (nalog.Status == "Na čekanju")
-                                    {
-                                        <span class="badge bg-warning text-dark">
-                                            Na čekanju
-                                        </span>
-                                    }
-                                    else if (nalog.Status == "U toku")
-                                    {
-                                        <span class="badge bg-primary">
-                                            U toku
-                                        </span>
-                                    }
-                                    else if (nalog.Status == "Završen")
-                                    {
-                                        <span class="badge bg-success">
-                                            Završen
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">
-                                            @nalog.Status
-                                        </span>
-                                    }
-                                </td>
+                            <td>
+                                @if (nalog.Status == "Na čekanju")
+                                {
+                                    <span class="status-badge status-pending">Na čekanju</span>
+                                }
+                                else if (nalog.Status == "U toku")
+                                {
+                                    <span class="status-badge status-progress">U toku</span>
+                                }
+                                else if (nalog.Status == "Završen")
+                                {
+                                    <span class="status-badge status-completed">Završen</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-other">@nalog.Status</span>
+                                }
+                            </td>
 
-                                <td>@nalog.Price.ToString("N2") RSD</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-
-            <a asp-controller="ServiceOrders"
-               asp-action="Index"
-               class="btn btn-outline-danger mt-2">
-                Svi radni nalozi
-            </a>
-        </div>
-
-    </div>
-
-
-    <div class="col-lg-4">
-
-        <div class="card shadow p-4 mb-3">
-            <h5>Status radnih naloga</h5>
-
-            <div style="height: 250px;">
-                <canvas id="statusChart"></canvas>
-            </div>
-        </div>
-
-
-        <div class="card shadow p-4 mb-3">
-            <h5>Vozila po mušterijama</h5>
-
-            <div class="table-responsive">
-                <table class="table table-striped mt-3">
-                    <thead>
-                        <tr>
-                            <th>Mušterija</th>
-                            <th>Broj vozila</th>
+                            <td class="table-main">
+                                <span data-price-rsd="@(((decimal)nalog.Price).ToString(System.Globalization.CultureInfo.InvariantCulture))">
+                                    @nalog.Price.ToString("N2") RSD
+                                </span>
+                            </td>
                         </tr>
-                    </thead>
+                    }
 
-                    <tbody>
-                        @foreach (var musterija in ViewBag.BrojVozilaPoMusteriji)
-                        {
-                            <tr>
-                                <td>@musterija.ImeIPrezime</td>
-                                <td>@musterija.BrojVozila</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+                    @if (!((IEnumerable<dynamic>)ViewBag.PoslednjiRadniNalozi).Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="dashboard-empty">
+                                Trenutno nema servisnih naloga.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
-
     </div>
 
 </div>
+
 <script>
-    const meseci = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                        ((IEnumerable<dynamic>)ViewBag.PrihodiPoMesecima)
-                                .Select(x => x.Mesec)
-                ));
+    const meseci = @Html.Raw(JsonSerializer.Serialize(meseci));
+    const prihodi = @Html.Raw(JsonSerializer.Serialize(prihodi));
+    const statusi = @Html.Raw(JsonSerializer.Serialize(statusi));
+    const brojNaloga = @Html.Raw(JsonSerializer.Serialize(brojNaloga));
 
-    const prihodi = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                        ((IEnumerable<dynamic>)ViewBag.PrihodiPoMesecima)
-                                .Select(x => x.Prihod)
-                ));
+    Chart.defaults.color = "#aaa";
+    Chart.defaults.font.family = "Arial";
 
-    const ctx = document.getElementById("prihodiChart");
+    // MESEČNI PRIHODI
+    const prihodCtx = document.getElementById("prihodiChart");
 
-    new Chart(ctx, {
+    new Chart(prihodCtx, {
         type: "bar",
-
         data: {
             labels: meseci,
-
             datasets: [{
                 label: "Prihod (RSD)",
                 data: prihodi,
                 backgroundColor: "rgba(255, 38, 56, 0.65)",
                 borderColor: "#ff2638",
-                borderWidth: 2,
-                borderRadius: 8
+                borderWidth: 1,
+                borderRadius: 7,
+                hoverBackgroundColor: "#ff5965",
+                maxBarThickness: 42
             }]
         },
-
         options: {
             responsive: true,
             maintainAspectRatio: false,
-
+            animation: {
+                duration: 1200,
+                easing: "easeOutQuart"
+            },
             plugins: {
-                legend: {
-                    labels: {
-                        color: "#ffffff"
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: "#211b1c",
+                    borderColor: "#713039",
+                    borderWidth: 1,
+                    padding: 12,
+                    callbacks: {
+                        label: context =>
+                            " " + Number(context.raw).toLocaleString("sr-RS") + " RSD"
                     }
                 }
             },
-
             scales: {
                 x: {
-                    ticks: {
-                        color: "#aaaaaa"
-                    },
-                    grid: {
-                        display: false
-                    }
+                    grid: { display: false },
+                    ticks: { color: "#999" }
                 },
-
                 y: {
                     beginAtZero: true,
+                    grid: { color: "rgba(255,255,255,.06)" },
                     ticks: {
-                        color: "#aaaaaa"
-                    },
-                    grid: {
-                        color: "rgba(255,255,255,0.08)"
+                        color: "#999",
+                        callback: value => Number(value).toLocaleString("sr-RS")
                     }
                 }
             }
         }
     });
-    const statusi = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                ((IEnumerable<dynamic>)ViewBag.BrojNalogaPoStatusu)
-                        .Select(x => x.Status)
-                ));
 
-    const brojNaloga = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                ((IEnumerable<dynamic>)ViewBag.BrojNalogaPoStatusu)
-                        .Select(x => x.Broj)
-                ));
-
+    // STATUS SERVISNIH NALOGA
     const statusCtx = document.getElementById("statusChart");
 
     new Chart(statusCtx, {
         type: "doughnut",
-
         data: {
             labels: statusi,
-
             datasets: [{
                 data: brojNaloga,
                 backgroundColor: statusi.map(status => {
-                    if (status === "Na čekanju") return "#ffc107";
-                    if (status === "U toku") return "#0d6efd";
-                    if (status === "Završen") return "#198754";
-
-                    return "#6c757d";
+                    if (status === "Na čekanju") return "#ffc857";
+                    if (status === "U toku") return "#4285f4";
+                    if (status === "Završen") return "#28c982";
+                    return "#777";
                 }),
-                borderColor: "#212529",
-                borderWidth: 3,
-                hoverOffset: 8
+                borderColor: "#191616",
+                borderWidth: 5,
+                hoverOffset: 10
             }]
         },
-
         options: {
             responsive: true,
             maintainAspectRatio: false,
-
+            cutout: "68%",
+            animation: {
+                animateRotate: true,
+                duration: 1200
+            },
             plugins: {
                 legend: {
                     position: "bottom",
                     labels: {
-                        color: "#ffffff",
-                        padding: 20
+                        color: "#bbb",
+                        padding: 18,
+                        usePointStyle: true,
+                        pointStyle: "circle"
                     }
+                },
+                tooltip: {
+                    backgroundColor: "#211b1c",
+                    padding: 12
                 }
             }
         }
     });
 </script>
-
