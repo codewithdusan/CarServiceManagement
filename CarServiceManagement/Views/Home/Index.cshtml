@@ -645,16 +645,19 @@
     Chart.defaults.color = "#aaa";
     Chart.defaults.font.family = "Arial";
 
+    
     // MESEČNI PRIHODI
     const prihodCtx = document.getElementById("prihodiChart");
 
-    new Chart(prihodCtx, {
+    const originalniPrihodi = prihodi.map(Number);
+
+    const prihodChart = new Chart(prihodCtx, {
         type: "bar",
         data: {
             labels: meseci,
             datasets: [{
                 label: "Prihod (RSD)",
-                data: prihodi,
+                data: originalniPrihodi,
                 backgroundColor: "rgba(255, 38, 56, 0.65)",
                 borderColor: "#ff2638",
                 borderWidth: 1,
@@ -667,7 +670,7 @@
             responsive: true,
             maintainAspectRatio: false,
             animation: {
-                duration: 1200,
+                duration: 700,
                 easing: "easeOutQuart"
             },
             plugins: {
@@ -678,8 +681,17 @@
                     borderWidth: 1,
                     padding: 12,
                     callbacks: {
-                        label: context =>
-                            " " + Number(context.raw).toLocaleString("sr-RS") + " RSD"
+                        label: context => {
+                            const currency = prihodChart.data.datasets[0].label
+                                .replace("Prihod (", "")
+                                .replace(")", "");
+
+                            return " " +
+                                Number(context.raw).toLocaleString("sr-RS", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                }) + " " + currency;
+                        }
                     }
                 }
             },
@@ -693,11 +705,33 @@
                     grid: { color: "rgba(255,255,255,.06)" },
                     ticks: {
                         color: "#999",
-                        callback: value => Number(value).toLocaleString("sr-RS")
+                        callback: value =>
+                            Number(value).toLocaleString("sr-RS")
                     }
                 }
             }
         }
+    });
+
+    // Reagovanje na promenu valute
+    document.addEventListener("currencyChanged", function (event) {
+        const currency = event.detail.currency;
+        const rates = event.detail.rates;
+
+        let convertedPrihodi = originalniPrihodi;
+
+        if (currency === "EUR") {
+            convertedPrihodi = originalniPrihodi.map(value => value / rates.RSD);
+        } else if (currency === "USD") {
+            convertedPrihodi = originalniPrihodi.map(
+                value => (value / rates.RSD) * rates.USD
+            );
+        }
+
+        prihodChart.data.datasets[0].data = convertedPrihodi;
+        prihodChart.data.datasets[0].label = `Prihod (${currency})`;
+
+        prihodChart.update();
     });
 
     // STATUS SERVISNIH NALOGA

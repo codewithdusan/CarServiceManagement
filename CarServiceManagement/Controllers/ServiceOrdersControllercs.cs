@@ -3,6 +3,7 @@ using CarServiceManagement.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Http.Json;
 
 namespace CarServiceManagement.Controllers
 {
@@ -97,8 +98,13 @@ namespace CarServiceManagement.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(ServiceOrder izmenjenNalog)
+        public async Task<IActionResult> Edit(ServiceOrder izmenjenNalog, string currency)
         {
+            if (currency != "RSD" && currency != "EUR" && currency != "USD")
+            {
+                ModelState.AddModelError("Price", "Izabrana valuta nije podržana.");
+            }
+
             if (ModelState.IsValid)
             {
                 var postojeciNalog = _kontekst.ServiceOrders
@@ -109,29 +115,68 @@ namespace CarServiceManagement.Controllers
                     return NotFound();
                 }
 
-                postojeciNalog.Description = izmenjenNalog.Description;
-                postojeciNalog.Status = izmenjenNalog.Status;
-                postojeciNalog.Price = izmenjenNalog.Price;
-
-                if (izmenjenNalog.Status == "Završen")
+                try
                 {
-                    postojeciNalog.DateCompleted =
-                        postojeciNalog.DateCompleted ?? DateTime.Now;
+                    decimal cenaURsd = izmenjenNalog.Price;
+
+                    if (currency != "RSD")
+                    {
+                        using var client = new HttpClient();
+
+                        var rsdResponse = await client.GetFromJsonAsync<ExchangeRateResponse>(
+                            "https://api.frankfurter.dev/v2/rate/eur/rsd");
+
+                        if (rsdResponse == null || rsdResponse.Rate <= 0)
+                            throw new Exception("Kurs EUR/RSD nije dostupan.");
+
+                        decimal eurRate = rsdResponse.Rate;
+
+                        if (currency == "EUR")
+                        {
+                            cenaURsd *= eurRate;
+                        }
+                        else if (currency == "USD")
+                        {
+                            var usdResponse = await client.GetFromJsonAsync<ExchangeRateResponse>(
+                                "https://api.frankfurter.dev/v2/rate/eur/usd");
+
+                            if (usdResponse == null || usdResponse.Rate <= 0)
+                                throw new Exception("Kurs EUR/USD nije dostupan.");
+
+                            cenaURsd = cenaURsd / usdResponse.Rate * eurRate;
+                        }
+                    }
+
+                    postojeciNalog.Description = izmenjenNalog.Description;
+                    postojeciNalog.Status = izmenjenNalog.Status;
+                    postojeciNalog.Price = Math.Round(cenaURsd, 2);
+
+                    if (izmenjenNalog.Status == "Završen")
+                    {
+                        postojeciNalog.DateCompleted =
+                            postojeciNalog.DateCompleted ?? DateTime.Now;
+                    }
+                    else
+                    {
+                        postojeciNalog.DateCompleted = null;
+                    }
+
+                    _kontekst.SaveChanges();
+
+                    TempData["Uspeh"] = "Servisni nalog je uspešno izmenjen.";
+
+                    return RedirectToAction("Index");
                 }
-                else
+                catch (Exception)
                 {
-                    postojeciNalog.DateCompleted = null;
+                    ModelState.AddModelError(
+                        "Price",
+                        "Nije moguće preuzeti kursnu listu. Pokušajte ponovo.");
                 }
-
-
-                _kontekst.SaveChanges();
-
-                return RedirectToAction("Index");
             }
 
             return View(izmenjenNalog);
         }
-
 
         public IActionResult Delete(int id)
         {
@@ -203,9 +248,10 @@ namespace CarServiceManagement.Controllers
             return Json(vozila);
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(ServiceOrder nalog)
+        public async Task<IActionResult> Create(ServiceOrder nalog, string currency)
         {
             var vozilo = _kontekst.Vehicles
                 .FirstOrDefault(v =>
@@ -219,13 +265,60 @@ namespace CarServiceManagement.Controllers
                     "Izabrano vozilo ne pripada ovoj mušteriji.");
             }
 
+            if (currency != "RSD" && currency != "EUR" && currency != "USD")
+            {
+                ModelState.AddModelError(
+                    "Price",
+                    "Izabrana valuta nije podržana.");
+            }
+
             if (ModelState.IsValid)
             {
-                _kontekst.ServiceOrders.Add(nalog);
-                _kontekst.SaveChanges();
+                try
+                {
+                    if (currency != "RSD")
+                    {
+                        using var client = new HttpClient();
 
-                return RedirectToAction("Index");
+                        var rsdResponse = await client.GetFromJsonAsync<ExchangeRateResponse>(
+                            "https://api.frankfurter.dev/v2/rate/eur/rsd");
+
+                        if (rsdResponse == null || rsdResponse.Rate <= 0)
+                            throw new Exception("Kurs EUR/RSD nije dostupan.");
+
+                        decimal eurRate = rsdResponse.Rate;
+
+                        if (currency == "EUR")
+                        {
+                            nalog.Price *= eurRate;
+                        }
+                        else if (currency == "USD")
+                        {
+                            var usdResponse = await client.GetFromJsonAsync<ExchangeRateResponse>(
+                                "https://api.frankfurter.dev/v2/rate/eur/usd");
+
+                            if (usdResponse == null || usdResponse.Rate <= 0)
+                                throw new Exception("Kurs EUR/USD nije dostupan.");
+
+                            nalog.Price = nalog.Price / usdResponse.Rate * eurRate;
+                        }
+                    }
+
+                    _kontekst.ServiceOrders.Add(nalog);
+                    _kontekst.SaveChanges();
+
+                    TempData["Uspeh"] = "Radni nalog je uspešno kreiran.";
+
+                    return RedirectToAction("Index");
+                }
+                catch (Exception)
+                {
+                    ModelState.AddModelError(
+                        "Price",
+                        "Nije moguće preuzeti kursnu listu. Pokušajte ponovo.");
+                }
             }
+
             var musterije = _kontekst.Customers
                 .Select(musterija => new
                 {
@@ -237,14 +330,14 @@ namespace CarServiceManagement.Controllers
             ViewBag.Musterije = new SelectList(
                 musterije, "Id", "ImeIPrezime", nalog.CustomerId);
 
-            var vozila = _kontekst.Vehicles.Where(v => v.CustomerId == nalog.CustomerId).Select(v => new{v.Id,NazivVozila = v.Brand + " " + v.Model}).ToList();
-
-            ViewBag.Vozila = new SelectList(
-                vozila,
-                "Id",
-                "NazivVozila",
-                nalog.VehicleId
-            );
+            var vozila = _kontekst.Vehicles
+                .Where(v => v.CustomerId == nalog.CustomerId)
+                .Select(v => new
+                {
+                    v.Id,
+                    NazivVozila = v.Brand + " " + v.Model
+                })
+                .ToList();
 
             ViewBag.Vozila = new SelectList(
                 vozila, "Id", "NazivVozila", nalog.VehicleId);
@@ -252,5 +345,10 @@ namespace CarServiceManagement.Controllers
             return View(nalog);
         }
 
+
+        private class ExchangeRateResponse
+        {
+            public decimal Rate { get; set; }
+        }
     }
 }

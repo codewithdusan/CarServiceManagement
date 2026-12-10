@@ -43,6 +43,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     function updateCurrency() {
         const currency = currencySelector.value;
+        window.currencyRates = rates;
 
         if (!rates.RSD || !rates.USD) return;
 
@@ -68,6 +69,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             element.textContent = `${formattedPrice} ${currency}`;
         });
+
+        document.dispatchEvent(new CustomEvent("currencyChanged", {
+            detail: {
+                currency: currency,
+                rates: rates
+            }
+        }));
     }
 
     currencySelector.addEventListener("change", updateCurrency);

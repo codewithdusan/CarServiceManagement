@@ -127,7 +127,8 @@
 
             <div class="details-info-item">
                 <span>Ukupna cena</span>
-                <strong class="details-price">
+                <strong class="details-price"
+                        data-price-rsd="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                     @Model.Price.ToString("N2") RSD
                 </strong>
             </div>

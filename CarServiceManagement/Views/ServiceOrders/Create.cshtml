@@ -85,24 +85,49 @@
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
+            
             <div class="mb-4">
                 <label asp-for="Price" class="form-label">
-                    Cena servisiranja (RSD)
+                    Cena servisiranja
                 </label>
 
-                <div class="input-group">
-                    <input asp-for="Price"
-                           class="form-control edit-input"
-                           type="number"
-                           step="0.01"
-                           min="0"
-                           placeholder="Unesite cenu" />
+                <div class="row g-2">
+                    <div class="col-md-8">
+                        <input asp-for="Price"
+                               id="Price"
+                               class="form-control edit-input"
+                               type="number"
+                               step="0.01"
+                               min="0"
+                               placeholder="Unesite cenu" />
+                    </div>
 
-                    <span class="input-group-text edit-input-addon">RSD</span>
+                    <div class="col-md-4">
+                        <select name="currency"
+                                id="priceCurrency"
+                                class="form-select edit-input">
+                            <option value="RSD">RSD</option>
+                            <option value="EUR">EUR</option>
+                            <option value="USD">USD</option>
+                        </select>
+                    </div>
                 </div>
 
-                <span asp-validation-for="Price" class="text-danger"></span>
+                <span asp-validation-for="Price"
+                      class="text-danger"></span>
+
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <i class="bi bi-calculator"></i>
+                        Preračunata vrednost u RSD:
+                    </small>
+
+                    <strong id="priceInRsd" class="d-block mt-1">
+                        Učitavanje...
+                    </strong>
+                </div>
             </div>
+
 
             <div class="edit-footer">
 
