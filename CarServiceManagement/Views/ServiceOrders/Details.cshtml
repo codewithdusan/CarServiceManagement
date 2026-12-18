@@ -1,13 +1,12 @@
 ﻿@model CarServiceManagement.Models.ServiceOrder
 
 @{
-    ViewData["Title"] = "Detalji servisnog naloga";
+    ViewData["Title"] = "Service Order Details";
 }
 
 <div class="details-page">
 
     <div class="details-card">
-
 
         <div class="details-header">
             <div class="details-icon">
@@ -15,41 +14,40 @@
             </div>
 
             <div>
-                <h2>Servisni nalog #@Model.Id</h2>
-                <p>Detaljan pregled servisnog naloga</p>
+                <h2>Service Order #@Model.Id</h2>
+                <p>Detailed overview of the service order</p>
             </div>
         </div>
 
         <div class="details-divider"></div>
 
-
         <h5 class="details-section-title">
             <i class="bi bi-person-vcard"></i>
-            Podaci o mušteriji
+            Customer Information
         </h5>
 
         <div class="details-info-grid">
 
             <div class="details-info-item">
-                <span>Ime i prezime</span>
+                <span>Full Name</span>
                 <strong>
                     @(Model.Customer != null
                         ? $"{Model.Customer.FirstName} {Model.Customer.LastName}"
-                        : "Nije dostupno")
+                        : "Not available")
                 </strong>
             </div>
 
             <div class="details-info-item">
-                <span>Telefon</span>
+                <span>Phone</span>
                 <strong>
-                    @(Model.Customer?.Phone ?? "Nije uneto")
+                    @(Model.Customer?.Phone ?? "Not provided")
                 </strong>
             </div>
 
             <div class="details-info-item">
                 <span>Email</span>
                 <strong>
-                    @(Model.Customer?.Email ?? "Nije uneto")
+                    @(Model.Customer?.Email ?? "Not provided")
                 </strong>
             </div>
 
@@ -60,32 +58,32 @@
         <!-- VEHICLE -->
         <h5 class="details-section-title">
             <i class="bi bi-car-front-fill"></i>
-            Podaci o vozilu
+            Vehicle Information
         </h5>
 
         <div class="details-info-grid">
 
             <div class="details-info-item">
-                <span>Marka</span>
-                <strong>@(Model.Vehicle?.Brand ?? "Nije dostupno")</strong>
+                <span>Brand</span>
+                <strong>@(Model.Vehicle?.Brand ?? "Not available")</strong>
             </div>
 
             <div class="details-info-item">
                 <span>Model</span>
-                <strong>@(Model.Vehicle?.Model ?? "Nije dostupno")</strong>
+                <strong>@(Model.Vehicle?.Model ?? "Not available")</strong>
             </div>
 
             <div class="details-info-item">
-                <span>Registracija</span>
-                <strong>@(Model.Vehicle?.RegistrationNumber ?? "Nije dostupno")</strong>
+                <span>Registration</span>
+                <strong>@(Model.Vehicle?.RegistrationNumber ?? "Not available")</strong>
             </div>
 
             <div class="details-info-item">
-                <span>Godina proizvodnje</span>
+                <span>Year of Manufacture</span>
                 <strong>
                     @(Model.Vehicle != null
                         ? Model.Vehicle.Year.ToString()
-                        : "Nije dostupno")
+                        : "Not available")
                 </strong>
             </div>
 
@@ -95,38 +93,41 @@
 
         <h5 class="details-section-title">
             <i class="bi bi-tools"></i>
-            Informacije o servisu
+            Service Information
         </h5>
 
         <div class="details-info-grid">
 
             <div class="details-info-item">
-                <span>Datum kreiranja</span>
-                <strong>@Model.DateCreated.ToString("dd.MM.yyyy.")</strong>
+                <span>Creation Date</span>
+                <strong>@Model.DateCreated.ToString("MM/dd/yyyy")</strong>
             </div>
 
             <div class="details-info-item">
-                <span>Datum završetka</span>
+                <span>Completion Date</span>
                 <strong>
-                    @(Model.DateCompleted?.ToString("dd.MM.yyyy.") ?? "Nije završeno")
+                    @(Model.DateCompleted?.ToString("MM/dd/yyyy") ?? "Not completed")
                 </strong>
             </div>
 
             <div class="details-info-item">
-                <span>Status naloga</span>
+                <span>Order Status</span>
 
                 <strong>
                     <span class="service-status
                         @(Model.Status == "Završen" ? "status-completed" :
   Model.Status == "U toku" ? "status-progress" :
   "status-pending")">
-                        @Model.Status
+                        @(Model.Status == "Na čekanju" ? "Pending" :
+                          Model.Status == "U toku" ? "In Progress" :
+                          Model.Status == "Završen" ? "Completed" :
+                          Model.Status)
                     </span>
                 </strong>
             </div>
 
             <div class="details-info-item">
-                <span>Ukupna cena</span>
+                <span>Total Price</span>
                 <strong class="details-price"
                         data-price-rsd="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                     @Model.Price.ToString("N2") RSD
@@ -138,12 +139,12 @@
         <div class="details-description">
             <span>
                 <i class="bi bi-card-text"></i>
-                Opis problema i radova
+                Problem and Repair Description
             </span>
 
             <p>
                 @(string.IsNullOrWhiteSpace(Model.Description)
-                    ? "Opis nije unet."
+                    ? "No description provided."
                     : Model.Description)
             </p>
         </div>
@@ -154,7 +155,7 @@
                asp-action="Index"
                class="edit-cancel">
                 <i class="bi bi-arrow-left"></i>
-                Nazad na naloge
+                Back to Service Orders
             </a>
 
             <a asp-controller="ServiceOrders"
@@ -162,7 +163,7 @@
                asp-route-id="@Model.Id"
                class="action-save">
                 <i class="bi bi-pencil-square"></i>
-                Izmeni nalog
+                Edit Service Order
             </a>
 
         </div>

@@ -1,13 +1,11 @@
 ﻿@model List<CarServiceManagement.Models.Customer>
 
 @{
-    ViewData["Title"] = "Mušterije";
+    ViewData["Title"] = "Customers";
 }
 
 <div class="management-page">
 
-    
-   
     @if (TempData["Uspeh"] != null)
     {
         <div class="custom-toast toast-success" id="customToast">
@@ -30,17 +28,17 @@
         </div>
     }
 
-  <div class="management-header">
+    <div class="management-header">
         <div>
-            <h2><i class="bi bi-people-fill"></i> Mušterije</h2>
-            <p>Pregled i upravljanje registrovanim mušterijama</p>
+            <h2><i class="bi bi-people-fill"></i> Customers</h2>
+            <p>View and manage registered customers</p>
         </div>
 
         <a asp-controller="Customers"
            asp-action="Create"
            class="action-save">
             <i class="bi bi-person-plus"></i>
-            Dodaj mušteriju
+            Add Customer
         </a>
     </div>
 
@@ -52,7 +50,7 @@
                     <i class="bi bi-people"></i>
                 </div>
                 <div>
-                    <span>Ukupno mušterija</span>
+                    <span>Total Customers</span>
                     <h3>@ViewBag.UkupnoMusterija</h3>
                 </div>
             </div>
@@ -64,14 +62,13 @@
                     <i class="bi bi-car-front"></i>
                 </div>
                 <div>
-                    <span>Ukupno registrovanih vozila</span>
+                    <span>Total Registered Vehicles</span>
                     <h3>@ViewBag.UkupnoVozila</h3>
                 </div>
             </div>
         </div>
 
     </div>
-
 
     <div class="management-toolbar">
 
@@ -85,7 +82,7 @@
 
                 <input type="text"
                        name="pretraga"
-                       placeholder="Pretraži ime, prezime ili telefon..."
+                       placeholder="Search by first name, last name or phone..."
                        value="@Context.Request.Query["pretraga"]" />
             </div>
 
@@ -93,49 +90,49 @@
                     class="form-select management-select"
                     onchange="this.form.submit()">
 
-                <option value="">Podrazumevano sortiranje</option>
+                <option value="">Default Sorting</option>
 
                 <option value="ime_asc"
                         selected="@(Context.Request.Query["sortiranje"] == "ime_asc")">
-                    Ime A-Z
+                    First Name A-Z
                 </option>
 
                 <option value="ime_desc"
                         selected="@(Context.Request.Query["sortiranje"] == "ime_desc")">
-                    Ime Z-A
+                    First Name Z-A
                 </option>
 
                 <option value="prezime_asc"
                         selected="@(Context.Request.Query["sortiranje"] == "prezime_asc")">
-                    Prezime A-Z
+                    Last Name A-Z
                 </option>
 
                 <option value="prezime_desc"
                         selected="@(Context.Request.Query["sortiranje"] == "prezime_desc")">
-                    Prezime Z-A
+                    Last Name Z-A
                 </option>
 
                 <option value="najvise_vozila"
                         selected="@(Context.Request.Query["sortiranje"] == "najvise_vozila")">
-                    Najviše vozila
+                    Most Vehicles
                 </option>
 
                 <option value="najmanje_vozila"
                         selected="@(Context.Request.Query["sortiranje"] == "najmanje_vozila")">
-                    Najmanje vozila
+                    Fewest Vehicles
                 </option>
 
             </select>
 
             <button type="submit" class="management-filter-btn">
-                Pretraži
+                Search
             </button>
 
             <a asp-controller="Customers"
                asp-action="Index"
                class="management-reset-btn">
                 <i class="bi bi-arrow-counterclockwise"></i>
-                Poništi
+                Reset
             </a>
 
         </form>
@@ -146,12 +143,12 @@
 
         <div class="management-table-header">
             <div>
-                <h5>Lista mušterija</h5>
-                <span>Prikaz svih registrovanih mušterija</span>
+                <h5>Customer List</h5>
+                <span>All registered customers</span>
             </div>
 
             <span class="management-count">
-                @Model.Count ukupno
+                @Model.Count total
             </span>
         </div>
 
@@ -161,12 +158,12 @@
 
                 <thead>
                     <tr>
-                        <th>Mušterija</th>
-                        <th>Vozila</th>
-                        <th>Telefon</th>
+                        <th>Customer</th>
+                        <th>Vehicles</th>
+                        <th>Phone</th>
                         <th>Email</th>
-                        <th>Adresa</th>
-                        <th>Akcije</th>
+                        <th>Address</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
@@ -177,7 +174,7 @@
                         <tr>
                             <td colspan="6" class="management-empty">
                                 <i class="bi bi-people"></i>
-                                <p>Nema pronađenih mušterija.</p>
+                                <p>No customers found.</p>
                             </td>
                         </tr>
                     }
@@ -234,7 +231,7 @@
                                            asp-action="Details"
                                            asp-route-id="@musterija.Id"
                                            class="action-btn action-details"
-                                           title="Detalji">
+                                           title="Details">
                                             <i class="bi bi-eye"></i>
                                         </a>
 
@@ -242,7 +239,7 @@
                                            asp-action="Edit"
                                            asp-route-id="@musterija.Id"
                                            class="action-btn action-edit"
-                                           title="Izmeni">
+                                           title="Edit">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
 
@@ -254,8 +251,8 @@
 
                                             <button type="submit"
                                                     class="action-btn action-delete"
-                                                    title="Obriši"
-                                                    onclick="return confirm('Da li ste sigurni da želite da obrišete ovu mušteriju?')">
+                                                    title="Delete"
+                                                    onclick="return confirm('Are you sure you want to delete this customer?')">
                                                 <i class="bi bi-trash"></i>
                                             </button>
 

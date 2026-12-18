@@ -1,7 +1,7 @@
 ﻿@model CarServiceManagement.Models.Vehicle
 
 @{
-    ViewData["Title"] = "Detalji vozila";
+    ViewData["Title"] = "Vehicle Details";
 }
 
 <div class="details-page">
@@ -14,8 +14,8 @@
             </div>
 
             <div>
-                <h2>Detalji vozila</h2>
-                <p>Pregled informacija o vozilu</p>
+                <h2>Vehicle Details</h2>
+                <p>Overview of vehicle information</p>
             </div>
         </div>
 
@@ -23,13 +23,13 @@
 
         <h5 class="details-section-title">
             <i class="bi bi-car-front-fill"></i>
-            Podaci o vozilu
+            Vehicle Information
         </h5>
 
         <div class="details-info-grid">
 
             <div class="details-info-item">
-                <span>Marka</span>
+                <span>Brand</span>
                 <strong>@Model.Brand</strong>
             </div>
 
@@ -39,12 +39,12 @@
             </div>
 
             <div class="details-info-item">
-                <span>Godina proizvodnje</span>
+                <span>Year of Manufacture</span>
                 <strong>@Model.Year</strong>
             </div>
 
             <div class="details-info-item">
-                <span>Registracija</span>
+                <span>Registration Number</span>
                 <strong>@Model.RegistrationNumber</strong>
             </div>
 
@@ -54,38 +54,38 @@
 
         <h5 class="details-section-title">
             <i class="bi bi-person-vcard"></i>
-            Podaci o vlasniku
+            Owner Information
         </h5>
 
         <div class="details-info-grid">
 
             <div class="details-info-item">
-                <span>Ime i prezime</span>
+                <span>Full Name</span>
                 <strong>
                     @(Model.Customer != null
                         ? $"{Model.Customer.FirstName} {Model.Customer.LastName}"
-                        : "Nije dostupno")
+                        : "Not available")
                 </strong>
             </div>
 
             <div class="details-info-item">
-                <span>Telefon</span>
+                <span>Phone</span>
                 <strong>
-                    @(Model.Customer?.Phone ?? "Nije uneto")
+                    @(Model.Customer?.Phone ?? "Not provided")
                 </strong>
             </div>
 
             <div class="details-info-item">
                 <span>Email</span>
                 <strong>
-                    @(Model.Customer?.Email ?? "Nije uneto")
+                    @(Model.Customer?.Email ?? "Not provided")
                 </strong>
             </div>
 
             <div class="details-info-item">
-                <span>Adresa</span>
+                <span>Address</span>
                 <strong>
-                    @(Model.Customer?.Address ?? "Nije uneto")
+                    @(Model.Customer?.Address ?? "Not provided")
                 </strong>
             </div>
 
@@ -97,7 +97,7 @@
                asp-action="Index"
                class="edit-cancel">
                 <i class="bi bi-arrow-left"></i>
-                Nazad na vozila
+                Back to Vehicles
             </a>
 
             <a asp-controller="Vehicles"
@@ -105,7 +105,7 @@
                asp-route-id="@Model.Id"
                class="action-save">
                 <i class="bi bi-pencil-square"></i>
-                Izmeni vozilo
+                Edit Vehicle
             </a>
 
         </div>

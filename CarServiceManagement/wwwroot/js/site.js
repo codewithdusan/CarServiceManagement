@@ -4,11 +4,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     if (!currencySelector) return;
 
-    let selectedCurrency = localStorage.getItem("selectedCurrency") || "RSD";
+    // EUR je podrazumevana valuta
+    let selectedCurrency = localStorage.getItem("selectedCurrency") || "EUR";
 
     let rates = {
-        RSD: 1,
-        EUR: null,
+        RSD: null,
+        EUR: 1,
         USD: null
     };
 
@@ -19,35 +20,35 @@ document.addEventListener("DOMContentLoaded", async function () {
         ]);
 
         if (!rsdResponse.ok || !usdResponse.ok) {
-            throw new Error("Kursna lista nije dostupna.");
+            throw new Error("Exchange rates are unavailable.");
         }
 
         const rsdData = await rsdResponse.json();
         const usdData = await usdResponse.json();
 
         rates.RSD = rsdData.rate;
-        rates.EUR = 1;
         rates.USD = usdData.rate;
 
         if (!rates.RSD || !rates.USD) {
-            throw new Error("Neispravni kursevi.");
+            throw new Error("Invalid exchange rates.");
         }
 
     } catch (error) {
-        console.error("Greška pri učitavanju kurseva:", error);
-        selectedCurrency = "RSD";
-        localStorage.setItem("selectedCurrency", "RSD");
+        console.error("Error loading exchange rates:", error);
+        rates.RSD = null;
+        rates.USD = null;
     }
 
     currencySelector.value = selectedCurrency;
 
     function updateCurrency() {
         const currency = currencySelector.value;
+
         window.currencyRates = rates;
 
-        if (!rates.RSD || !rates.USD) return;
-
         localStorage.setItem("selectedCurrency", currency);
+
+        if (!rates.RSD || !rates.USD) return;
 
         document.querySelectorAll("[data-price-rsd]").forEach(element => {
             const priceRsd = Number(element.dataset.priceRsd);
@@ -62,7 +63,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 convertedPrice = (priceRsd / rates.RSD) * rates.USD;
             }
 
-            const formattedPrice = new Intl.NumberFormat("sr-RS", {
+            const formattedPrice = new Intl.NumberFormat("en-GB", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             }).format(convertedPrice);

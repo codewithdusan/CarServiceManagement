@@ -1,7 +1,7 @@
 ﻿@model CarServiceManagement.Models.Customer
 
 @{
-    ViewData["Title"] = "Izmena mušterije";
+    ViewData["Title"] = "Edit Customer";
 }
 
 <div class="edit-page">
@@ -14,8 +14,8 @@
             </div>
 
             <div>
-                <h1>Izmena mušterije</h1>
-                <p>Ažurirajte lične i kontakt podatke mušterije.</p>
+                <h1>Edit Customer</h1>
+                <p>Update the customer's personal and contact information.</p>
             </div>
         </div>
 
@@ -30,19 +30,19 @@
 
             <h5 class="edit-section-title">
                 <i class="bi bi-person-lines-fill"></i>
-                Lični podaci
+                Personal Information
             </h5>
 
             <div class="row g-3">
 
                 <div class="col-md-6">
                     <label asp-for="FirstName" class="form-label">
-                        Ime
+                        First Name
                     </label>
 
                     <input asp-for="FirstName"
                            class="form-control edit-input"
-                           placeholder="Unesite ime" />
+                           placeholder="Enter first name" />
 
                     <span asp-validation-for="FirstName"
                           class="text-danger small"></span>
@@ -50,12 +50,12 @@
 
                 <div class="col-md-6">
                     <label asp-for="LastName" class="form-label">
-                        Prezime
+                        Last Name
                     </label>
 
                     <input asp-for="LastName"
                            class="form-control edit-input"
-                           placeholder="Unesite prezime" />
+                           placeholder="Enter last name" />
 
                     <span asp-validation-for="LastName"
                           class="text-danger small"></span>
@@ -63,12 +63,12 @@
 
                 <div class="col-md-6">
                     <label asp-for="Phone" class="form-label">
-                        Telefon
+                        Phone
                     </label>
 
                     <input asp-for="Phone"
                            class="form-control edit-input"
-                           placeholder="Unesite broj telefona" />
+                           placeholder="Enter phone number" />
 
                     <span asp-validation-for="Phone"
                           class="text-danger small"></span>
@@ -76,13 +76,13 @@
 
                 <div class="col-md-6">
                     <label asp-for="Email" class="form-label">
-                        Email adresa
+                        Email Address
                     </label>
 
                     <input asp-for="Email"
                            type="email"
                            class="form-control edit-input"
-                           placeholder="Unesite email adresu" />
+                           placeholder="Enter email address" />
 
                     <span asp-validation-for="Email"
                           class="text-danger small"></span>
@@ -90,12 +90,12 @@
 
                 <div class="col-12">
                     <label asp-for="Address" class="form-label">
-                        Adresa
+                        Address
                     </label>
 
                     <input asp-for="Address"
                            class="form-control edit-input"
-                           placeholder="Unesite adresu stanovanja" />
+                           placeholder="Enter residential address" />
 
                     <span asp-validation-for="Address"
                           class="text-danger small"></span>
@@ -111,12 +111,12 @@
                    asp-action="Index"
                    class="edit-cancel">
                     <i class="bi bi-arrow-left"></i>
-                    Nazad
+                    Back
                 </a>
 
                 <button type="submit" class="action-save">
                     <i class="bi bi-floppy"></i>
-                    Sačuvaj izmene
+                    Save Changes
                 </button>
 
             </div>
@@ -132,4 +132,3 @@
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 }
-

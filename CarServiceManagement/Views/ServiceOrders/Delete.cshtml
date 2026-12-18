@@ -1,32 +1,32 @@
 ﻿@model CarServiceManagement.Models.ServiceOrder
 
 @{
-    ViewData["Title"] = "Brisanje servisnog naloga";
+    ViewData["Title"] = "Delete Service Order";
 }
 
 <div class="container mt-4">
 
-    <h2>Brisanje servisnog naloga #@Model.Id</h2>
+    <h2>Delete Service Order #@Model.Id</h2>
 
     <div class="alert alert-danger mt-3">
-        Da li ste sigurni da želite da obrišete ovaj servisni nalog?
-        Ova akcija se ne može poništiti.
+        Are you sure you want to delete this service order?
+        This action cannot be undone.
     </div>
 
     <div class="card p-4 shadow-sm">
 
         <p>
-            <strong>Mušterija:</strong>
+            <strong>Customer:</strong>
             @Model.Customer?.FirstName @Model.Customer?.LastName
         </p>
 
         <p>
-            <strong>Vozilo:</strong>
+            <strong>Vehicle:</strong>
             @Model.Vehicle?.Brand @Model.Vehicle?.Model
         </p>
 
         <p>
-            <strong>Opis kvara:</strong>
+            <strong>Problem Description:</strong>
             @Model.Description
         </p>
 
@@ -36,7 +36,7 @@
         </p>
 
         <p>
-            <strong>Cena:</strong>
+            <strong>Price:</strong>
             @Model.Price.ToString("N2") RSD
         </p>
 
@@ -47,11 +47,11 @@
         <input type="hidden" asp-for="Id" />
 
         <button type="submit" class="btn btn-danger">
-            Obriši nalog
+            Delete Service Order
         </button>
 
         <a asp-action="Index" class="btn btn-secondary">
-            Odustani
+            Cancel
         </a>
 
     </form>

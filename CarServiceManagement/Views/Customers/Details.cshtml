@@ -1,7 +1,7 @@
 ﻿@model CarServiceManagement.Models.Customer
 
 @{
-    ViewData["Title"] = "Detalji mušterije";
+    ViewData["Title"] = "Customer Details";
 }
 
 <div class="details-page">
@@ -14,44 +14,43 @@
             </div>
 
             <div>
-                <h2>Detalji mušterije</h2>
-                <p>Pregled informacija o mušteriji</p>
+                <h2>Customer Details</h2>
+                <p>Overview of customer information</p>
             </div>
         </div>
 
         <div class="details-divider"></div>
 
-
         <h5 class="details-section-title">
             <i class="bi bi-person-lines-fill"></i>
-            Lični podaci
+            Personal Information
         </h5>
 
         <div class="details-info-grid">
 
             <div class="details-info-item">
-                <span>Ime i prezime</span>
+                <span>Full Name</span>
                 <strong>@Model.FirstName @Model.LastName</strong>
             </div>
 
             <div class="details-info-item">
-                <span>Telefon</span>
+                <span>Phone</span>
                 <strong>
-                    @(string.IsNullOrWhiteSpace(Model.Phone) ? "Nije uneto" : Model.Phone)
+                    @(string.IsNullOrWhiteSpace(Model.Phone) ? "Not provided" : Model.Phone)
                 </strong>
             </div>
 
             <div class="details-info-item">
-                <span>Email adresa</span>
+                <span>Email Address</span>
                 <strong>
-                    @(string.IsNullOrWhiteSpace(Model.Email) ? "Nije uneto" : Model.Email)
+                    @(string.IsNullOrWhiteSpace(Model.Email) ? "Not provided" : Model.Email)
                 </strong>
             </div>
 
             <div class="details-info-item">
-                <span>Adresa</span>
+                <span>Address</span>
                 <strong>
-                    @(string.IsNullOrWhiteSpace(Model.Address) ? "Nije uneto" : Model.Address)
+                    @(string.IsNullOrWhiteSpace(Model.Address) ? "Not provided" : Model.Address)
                 </strong>
             </div>
 
@@ -62,11 +61,11 @@
         <div class="details-section-header">
             <h5 class="details-section-title">
                 <i class="bi bi-car-front-fill"></i>
-                Vozila mušterije
+                Customer Vehicles
             </h5>
 
             <span class="details-count">
-                @(Model.Vehicles?.Count ?? 0) vozila
+                @(Model.Vehicles?.Count ?? 0) vehicles
             </span>
         </div>
 
@@ -74,7 +73,7 @@
         {
             <div class="details-empty">
                 <i class="bi bi-car-front"></i>
-                <p>Ova mušterija nema registrovanih vozila.</p>
+                <p>This customer has no registered vehicles.</p>
             </div>
         }
         else
@@ -83,10 +82,10 @@
                 <table class="table details-table">
                     <thead>
                         <tr>
-                            <th>Marka</th>
+                            <th>Brand</th>
                             <th>Model</th>
-                            <th>Godina</th>
-                            <th>Registracija</th>
+                            <th>Year</th>
+                            <th>Registration</th>
                         </tr>
                     </thead>
 
@@ -110,13 +109,14 @@
                 </table>
             </div>
         }
+
         <div class="details-footer">
 
             <a asp-controller="Customers"
                asp-action="Index"
                class="edit-cancel">
                 <i class="bi bi-arrow-left"></i>
-                Nazad na mušterije
+                Back to Customers
             </a>
 
             <a asp-controller="Customers"
@@ -124,7 +124,7 @@
                asp-route-id="@Model.Id"
                class="action-save">
                 <i class="bi bi-pencil-square"></i>
-                Izmeni mušteriju
+                Edit Customer
             </a>
 
         </div>

@@ -1,4 +1,4 @@
-﻿@using System.Text.Json
+@using System.Text.Json
 
 @{
     ViewData["Title"] = "Dashboard";
@@ -319,22 +319,22 @@
     <div class="dashboard-header">
         <div>
             <h1>Dashboard</h1>
-            <p>Pregled poslovanja i aktivnosti auto-servisa.</p>
+            <p>Overview of your auto repair shop's performance and activity.</p>
         </div>
 
         <div class="dashboard-date">
             <i class="bi bi-calendar3 me-2"></i>
-            @DateTime.Now.ToString("dd. MMMM yyyy.")
+            @DateTime.Now.ToString("MMMM dd, yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-US"))
         </div>
     </div>
 
-    <!-- STATISTIKA -->
+    <!-- STATISTICS -->
     <div class="row g-3 mb-4">
 
         <div class="col-xl-3 col-md-6">
             <div class="stat-card">
                 <div class="stat-top">
-                    <span class="stat-label">Ukupno mušterija</span>
+                    <span class="stat-label">Total Customers</span>
                     <div class="stat-icon">
                         <i class="bi bi-people"></i>
                     </div>
@@ -343,7 +343,7 @@
                 <div class="stat-value">@ViewBag.UkupnoMusterija</div>
 
                 <a asp-controller="Customers" asp-action="Index" class="stat-link">
-                    Pregled mušterija <i class="bi bi-arrow-up-right"></i>
+                    View Customers <i class="bi bi-arrow-up-right"></i>
                 </a>
             </div>
         </div>
@@ -351,7 +351,7 @@
         <div class="col-xl-3 col-md-6">
             <div class="stat-card">
                 <div class="stat-top">
-                    <span class="stat-label">Ukupno vozila</span>
+                    <span class="stat-label">Total Vehicles</span>
                     <div class="stat-icon">
                         <i class="bi bi-car-front"></i>
                     </div>
@@ -360,7 +360,7 @@
                 <div class="stat-value">@ViewBag.UkupnoVozila</div>
 
                 <a asp-controller="Vehicles" asp-action="Index" class="stat-link">
-                    Pregled vozila <i class="bi bi-arrow-up-right"></i>
+                    View Vehicles <i class="bi bi-arrow-up-right"></i>
                 </a>
             </div>
         </div>
@@ -368,7 +368,7 @@
         <div class="col-xl-3 col-md-6">
             <div class="stat-card">
                 <div class="stat-top">
-                    <span class="stat-label">Aktivni nalozi</span>
+                    <span class="stat-label">Active Service Orders</span>
                     <div class="stat-icon">
                         <i class="bi bi-tools"></i>
                     </div>
@@ -377,7 +377,7 @@
                 <div class="stat-value">@aktivniNalozi</div>
 
                 <a asp-controller="ServiceOrders" asp-action="Index" class="stat-link">
-                    Pregled naloga <i class="bi bi-arrow-up-right"></i>
+                    View Service Orders <i class="bi bi-arrow-up-right"></i>
                 </a>
             </div>
         </div>
@@ -385,7 +385,7 @@
         <div class="col-xl-3 col-md-6">
             <div class="stat-card">
                 <div class="stat-top">
-                    <span class="stat-label">Ukupan prihod</span>
+                    <span class="stat-label">Total Revenue</span>
                     <div class="stat-icon">
                         <i class="bi bi-wallet2"></i>
                     </div>
@@ -398,22 +398,22 @@
                 </div>
 
                 <a asp-controller="ServiceOrders" asp-action="Index" class="stat-link">
-                    Pregled prihoda <i class="bi bi-arrow-up-right"></i>
+                    View Revenue <i class="bi bi-arrow-up-right"></i>
                 </a>
             </div>
         </div>
 
     </div>
 
-    <!-- GRAFIKONI -->
+    <!-- CHARTS -->
     <div class="row g-3">
 
         <div class="col-xl-8">
             <div class="dashboard-panel">
                 <div class="panel-header">
                     <div>
-                        <h5 class="panel-title">Mesečni prihodi servisa</h5>
-                        <div class="panel-subtitle">Finansijski pregled po mesecima</div>
+                        <h5 class="panel-title">Monthly Revenue</h5>
+                        <div class="panel-subtitle">Monthly financial overview</div>
                     </div>
 
                     <span class="status-badge status-progress">
@@ -431,8 +431,8 @@
             <div class="dashboard-panel">
                 <div class="panel-header">
                     <div>
-                        <h5 class="panel-title">Status servisnih naloga</h5>
-                        <div class="panel-subtitle">Ukupno @ukupnoNaloga naloga</div>
+                        <h5 class="panel-title">Service Order Status</h5>
+                        <div class="panel-subtitle">Total: @ukupnoNaloga orders</div>
                     </div>
                 </div>
 
@@ -444,19 +444,19 @@
 
     </div>
 
-    <!-- VOZILA I MUŠTERIJE -->
+    <!-- VEHICLES AND CUSTOMERS -->
     <div class="row g-3">
 
         <div class="col-xl-7">
             <div class="dashboard-panel">
                 <div class="panel-header">
                     <div>
-                        <h5 class="panel-title">Poslednja dodata vozila</h5>
-                        <div class="panel-subtitle">Nedavno registrovana vozila</div>
+                        <h5 class="panel-title">Recently Added Vehicles</h5>
+                        <div class="panel-subtitle">Recently registered vehicles</div>
                     </div>
 
                     <a asp-controller="Vehicles" asp-action="Index" class="dashboard-button">
-                        Sva vozila <i class="bi bi-arrow-right"></i>
+                        All Vehicles <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
 
@@ -464,10 +464,10 @@
                     <table class="dashboard-table">
                         <thead>
                             <tr>
-                                <th>Vozilo</th>
-                                <th>Godište</th>
-                                <th>Registracija</th>
-                                <th>Vlasnik</th>
+                                <th>Vehicle</th>
+                                <th>Year</th>
+                                <th>Registration</th>
+                                <th>Owner</th>
                             </tr>
                         </thead>
 
@@ -493,7 +493,7 @@
                             {
                                 <tr>
                                     <td colspan="4" class="dashboard-empty">
-                                        Nema registrovanih vozila.
+                                        No registered vehicles.
                                     </td>
                                 </tr>
                             }
@@ -507,8 +507,8 @@
             <div class="dashboard-panel">
                 <div class="panel-header">
                     <div>
-                        <h5 class="panel-title">Vozila po mušterijama</h5>
-                        <div class="panel-subtitle">Broj registrovanih vozila po vlasniku</div>
+                        <h5 class="panel-title">Vehicles by Customer</h5>
+                        <div class="panel-subtitle">Number of registered vehicles per owner</div>
                     </div>
                 </div>
 
@@ -516,8 +516,8 @@
                     <table class="dashboard-table">
                         <thead>
                             <tr>
-                                <th>Mušterija</th>
-                                <th>Broj vozila</th>
+                                <th>Customer</th>
+                                <th>Vehicle Count</th>
                             </tr>
                         </thead>
 
@@ -536,7 +536,7 @@
                             {
                                 <tr>
                                     <td colspan="2" class="dashboard-empty">
-                                        Nema podataka.
+                                        No data available.
                                     </td>
                                 </tr>
                             }
@@ -548,16 +548,16 @@
 
     </div>
 
-    <!-- POSLEDNJI NALOZI -->
+    <!-- RECENT SERVICE ORDERS -->
     <div class="dashboard-panel">
         <div class="panel-header">
             <div>
-                <h5 class="panel-title">Poslednji servisni nalozi</h5>
-                <div class="panel-subtitle">Pregled najnovijih servisnih aktivnosti</div>
+                <h5 class="panel-title">Recent Service Orders</h5>
+                <div class="panel-subtitle">Overview of the latest service activities</div>
             </div>
 
             <a asp-controller="ServiceOrders" asp-action="Index" class="dashboard-button">
-                Svi servisni nalozi <i class="bi bi-arrow-right"></i>
+                All Service Orders <i class="bi bi-arrow-right"></i>
             </a>
         </div>
 
@@ -565,12 +565,12 @@
             <table class="dashboard-table">
                 <thead>
                     <tr>
-                        <th>Mušterija</th>
-                        <th>Vozilo</th>
-                        <th>Opis radova</th>
-                        <th>Datum</th>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>Work Description</th>
+                        <th>Date</th>
                         <th>Status</th>
-                        <th>Cena</th>
+                        <th>Price</th>
                     </tr>
                 </thead>
 
@@ -592,20 +592,20 @@
 
                             <td>@nalog.Description</td>
 
-                            <td>@nalog.DateCreated.ToString("dd.MM.yyyy.")</td>
+                            <td>@nalog.DateCreated.ToString("MMM dd, yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</td>
 
                             <td>
                                 @if (nalog.Status == "Na čekanju")
                                 {
-                                    <span class="status-badge status-pending">Na čekanju</span>
+                                    <span class="status-badge status-pending">Pending</span>
                                 }
                                 else if (nalog.Status == "U toku")
                                 {
-                                    <span class="status-badge status-progress">U toku</span>
+                                    <span class="status-badge status-progress">In Progress</span>
                                 }
                                 else if (nalog.Status == "Završen")
                                 {
-                                    <span class="status-badge status-completed">Završen</span>
+                                    <span class="status-badge status-completed">Completed</span>
                                 }
                                 else
                                 {
@@ -625,7 +625,7 @@
                     {
                         <tr>
                             <td colspan="6" class="dashboard-empty">
-                                Trenutno nema servisnih naloga.
+                                No service orders available.
                             </td>
                         </tr>
                     }
@@ -654,9 +654,14 @@
     const prihodChart = new Chart(prihodCtx, {
         type: "bar",
         data: {
-            labels: meseci,
+            labels: meseci.map(month => ({
+                "Januar": "January", "Februar": "February", "Mart": "March",
+                "April": "April", "Maj": "May", "Jun": "June",
+                "Jul": "July", "Avgust": "August", "Septembar": "September",
+                "Oktobar": "October", "Novembar": "November", "Decembar": "December"
+            }[month] || month)),
             datasets: [{
-                label: "Prihod (RSD)",
+                label: "Revenue (RSD)",
                 data: originalniPrihodi,
                 backgroundColor: "rgba(255, 38, 56, 0.65)",
                 borderColor: "#ff2638",
@@ -683,11 +688,11 @@
                     callbacks: {
                         label: context => {
                             const currency = prihodChart.data.datasets[0].label
-                                .replace("Prihod (", "")
+                                .replace("Revenue (", "")
                                 .replace(")", "");
 
                             return " " +
-                                Number(context.raw).toLocaleString("sr-RS", {
+                                Number(context.raw).toLocaleString("en-GB", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                 }) + " " + currency;
@@ -706,7 +711,7 @@
                     ticks: {
                         color: "#999",
                         callback: value =>
-                            Number(value).toLocaleString("sr-RS")
+                            Number(value).toLocaleString("en-GB")
                     }
                 }
             }
@@ -729,7 +734,7 @@
         }
 
         prihodChart.data.datasets[0].data = convertedPrihodi;
-        prihodChart.data.datasets[0].label = `Prihod (${currency})`;
+        prihodChart.data.datasets[0].label = `Revenue (${currency})`;
 
         prihodChart.update();
     });
@@ -740,7 +745,11 @@
     new Chart(statusCtx, {
         type: "doughnut",
         data: {
-            labels: statusi,
+            labels: statusi.map(status => ({
+                "Na čekanju": "Pending",
+                "U toku": "In Progress",
+                "Završen": "Completed"
+            }[status] || status)),
             datasets: [{
                 data: brojNaloga,
                 backgroundColor: statusi.map(status => {
